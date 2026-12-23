@@ -1,0 +1,6 @@
+streamlit==1.57.0
+pandas==2.2.3
+numpy==1.26.4
+plotly==6.7.0
+wordcloud==1.9.6
+matplotlib==3.11.1
