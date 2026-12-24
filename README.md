@@ -10,7 +10,7 @@ evidence-based program evaluation.
 
 ## Live Dashboard
 
-[Access Interactive Dashboard](YOUR_STREAMLIT_URL)
+[Access Interactive Dashboard](https://giknowledge-analytics.streamlit.app/)
 
 ## Project Overview
 
