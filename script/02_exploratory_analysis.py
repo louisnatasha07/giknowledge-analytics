@@ -11,6 +11,9 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from utils.institusi import normalisasi_institusi
 
 
 # %% 2. DIRECTORY SETUP
@@ -69,7 +72,7 @@ university_mapping = {
 
     "uty yogyakarta": "Universitas Teknologi Yogyakarta",
 
-    "amikom yogyakarta": "Universitas AMIKOM Yogyakarta"
+
 }
 
 
@@ -85,8 +88,8 @@ def standardize_university(value):
 
 for df in [pendaftar, peserta]:
 
-    df["universitas"] = df["universitas"].apply(
-        standardize_university
+    df["universitas"] = normalisasi_institusi(
+        df["universitas"].apply(standardize_university)
     )
 
 

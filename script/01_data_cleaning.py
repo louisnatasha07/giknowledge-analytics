@@ -10,6 +10,9 @@ import numpy as np
 import re
 
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from utils.institusi import normalisasi_institusi
 
 
 # Konfigurasi tampilan pandas
@@ -408,8 +411,8 @@ for df in [pendaftar, peserta]:
     # Menyimpan kategori sebelum standardisasi
     df["universitas_original"] = df["universitas"]
 
-    df["universitas"] = df["universitas"].apply(
-        standardize_university
+    df["universitas"] = normalisasi_institusi(
+        df["universitas"].apply(standardize_university)
     )
 
 

@@ -9,7 +9,6 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 from utils.style import (
-    page_header,
     kpi_card,
     section_title,
     insight_card,
@@ -43,10 +42,6 @@ df = raw.copy()
 # 2. PAGE HEADER
 # ============================================================
 
-page_header(
-    "Profil Pendaftar",
-    "Profil pendaftar, waktu pendaftaran, dan jangkauan promosi."
-)
 
 
 # ============================================================
@@ -535,6 +530,7 @@ with col1:
     with st.container(border=True):
 
         section_title("Asal institusi")
+        st.caption("Nama kampus telah diseragamkan. AMIKOM dan AMIKOM Yogyakarta dihitung sebagai satu institusi.")
         campus(df)
 
 with col2:

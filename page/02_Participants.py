@@ -9,7 +9,6 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 from utils.style import (
-    page_header,
     kpi_card,
     section_title,
     insight_card,
@@ -45,10 +44,6 @@ applicants = applicants_raw.copy()
 # 2. PAGE HEADER
 # ============================================================
 
-page_header(
-    "Profil Peserta",
-    "Profil peserta dan perbandingan komposisinya dengan pendaftar."
-)
 
 
 # ============================================================
@@ -671,6 +666,8 @@ with col2:
 st.write("")
 
 section_title("Perbandingan pendaftar dan peserta")
+st.info("Angka berasal dari dua daftar tanpa ID penghubung. Dalam satu kategori, peserta bisa lebih banyak daripada pendaftar. Penyebabnya belum dapat dipastikan dari data ini. Gunakan grafik untuk membandingkan komposisi.")
+
 if not applicants.empty:
     x = applicants.universitas.eq("Universitas Gadjah Mada").mean()
     y = df.universitas.eq("Universitas Gadjah Mada").mean()
@@ -764,6 +761,8 @@ with st.container(border=True):
             + comparison["Peserta"]
         )
 
+        lengkap = comparison.sort_values("total", ascending=False)
+        st.caption(f"Grafik menampilkan {min(10,len(lengkap))} dari {len(lengkap)} kategori berdasarkan jumlah gabungan pendaftar dan peserta. Buka tabel untuk melihat semua kategori.")
         comparison = (
             comparison
             .sort_values(
@@ -867,11 +866,11 @@ with st.container(border=True):
             "masing-masing kelompok."
         )
 
-        with st.expander("Lihat Tabel Perbandingan"):
+        with st.expander("Lihat Semua Kategori"):
 
             st.dataframe(
 
-                comparison[
+                lengkap[
                     [
                         "Pendaftar",
                         "Peserta",
@@ -904,7 +903,7 @@ university_counts = df["universitas"].value_counts()
 
 known_cohort = df["estimasi_angkatan"].dropna()
 
-known_pct = len(known_cohort) / len(df) * 100
+
 
 col1, col2, col3 = st.columns(3)
 
@@ -925,7 +924,7 @@ with col1:
             "Keterwakilan Institusi",
 
             f"{dominant_uni} memiliki proporsi terbesar "
-            f"dengan {percentage:.1f}% dari peserta terpilih."
+            f"dengan {percentage:.1f}% dari peserta yang sesuai dengan filter."
         )
 
     else:
@@ -940,40 +939,20 @@ with col2:
 
     if not known_cohort.empty:
 
-        dominant_cohort = int(
-            known_cohort.mode().iloc[0]
-        )
-
-        insight_card(
-
-            "Estimasi Angkatan Terbanyak",
-
-            f"Estimasi angkatan {dominant_cohort} "
-            f"merupakan kelompok terbesar di antara peserta "
-            f"yang memiliki informasi semester."
-        )
-
+        counts = known_cohort.value_counts()
+        terbesar = ", ".join(str(int(v)) for v in counts[counts == counts.max()].index)
+        insight_card("Estimasi angkatan terbanyak", f"Angkatan {terbesar} paling banyak terwakili ({counts.max()} peserta).")
     else:
-
-        insight_card(
-            "Estimasi Angkatan Terbanyak",
-            "Estimasi angkatan tidak tersedia."
-        )
-
+        st.info("Belum ada estimasi angkatan untuk pilihan ini.")
 
 with col3:
+    luar = df["universitas"].dropna()
+    if len(luar):
+        n = luar.ne("Universitas Gadjah Mada").sum()
+        insight_card("Jangkauan luar UGM", f"{n} dari {len(luar)} peserta berasal dari luar UGM.")
 
-    insight_card(
+st.caption(f"Angkatan dapat diperkirakan untuk {len(known_cohort)} dari {len(df)} peserta berdasarkan semester. Data tanpa estimasi tidak masuk peringkat angkatan.")
 
-        "Kelengkapan Data",
-
-        f"Sebanyak {known_pct:.1f}% peserta terpilih "
-        f"memiliki informasi semester yang dapat "
-        f"digunakan untuk mengestimasi angkatan."
-    )
-
-
-# ============================================================
 # 14. METHODOLOGY
 # ============================================================
 

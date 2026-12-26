@@ -10,10 +10,9 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 from collections import Counter
-from wordcloud import WordCloud
+import io, base64
 
 from utils.style import (
-    page_header,
     kpi_card,
     section_title,
     insight_card,
@@ -40,10 +39,6 @@ df = raw.copy()
 # 2. PAGE HEADER
 # ============================================================
 
-page_header(
-    "Evaluasi Program",
-    "Kepuasan, dampak yang dirasakan, dan masukan peserta."
-)
 
 
 # ============================================================
@@ -127,12 +122,12 @@ impact_mapping = {
     ),
 
     "dampak_program": (
-        "Dampak Program",
+        "Merasakan manfaat",
         ["Berdampak", "Sangat berdampak"]
     ),
 
     "jadwal_durasi": (
-        "Jadwal dan Durasi",
+        "Durasi ideal",
         ["Cukup/ideal"]
     ),
 
@@ -688,10 +683,10 @@ with tab1:
 
         with st.container(border=True):
 
-            section_title("Dampak Program")
+            section_title("Penilaian responden terhadap program")
 
             st.caption(
-                "Persentase respons positif setiap indikator."
+                "Durasi ideal mencakup jawaban cukup/ideal. Manfaat mencakup jawaban berdampak atau sangat berdampak."
             )
 
             impact_results = []
@@ -1121,38 +1116,26 @@ with tab2:
             section_title("Awan Kata")
 
             st.caption(
-                "Kata yang lebih besar muncul lebih sering "
-                "dalam respons terpilih."
+                "Kata yang lebih besar muncul dalam lebih banyak jawaban "
+                "dari sumber terpilih."
             )
 
             if frequency:
 
-                cloud = WordCloud(
-
-                    width=1000,
-
-                    height=700,
-
-                    background_color="white",
-
-                    colormap="Greens",
-
-                    max_words=80,
-
-                    collocations=False,
-
-                    random_state=42,
-
-                    prefer_horizontal=0.9
-
-                ).generate_from_frequencies(
-                    frequency
-                )
-
-                st.image(
-                    cloud.to_array(),
-                    use_container_width=True
-                )
+                try:
+                    from wordcloud import WordCloud
+                    cloud = WordCloud(width=960, height=600, background_color="white",
+                        colormap="Greens", max_words=60, random_state=42,
+                        prefer_horizontal=1.0).generate_from_frequencies(frequency)
+                    buf = io.BytesIO()
+                    cloud.to_image().save(buf, format="PNG")
+                    png = base64.b64encode(buf.getvalue()).decode("ascii")
+                    st.html(f'<img alt="Awan kata respons terpilih" style="width:100%" src="data:image/png;base64,{png}">')
+                except Exception:
+                    import logging
+                    logging.exception("Gagal membuat awan kata")
+                    st.caption("Awan kata tidak tersedia. Berikut frekuensi istilah teratas.")
+                    st.bar_chart(word_table.set_index("kata")["frekuensi"], horizontal=True)
 
             else:
 

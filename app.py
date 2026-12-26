@@ -1,6 +1,6 @@
 # ============================================================
 # GIKNOWLEDGE BUILDING 2025
-# EXECUTIVE OVERVIEW DASBOR
+# EXECUTIVE OVERVIEW DASHBOARD
 # ============================================================
 
 import streamlit as st
@@ -14,7 +14,6 @@ from utils.style import (
     kpi_card,
     section_title,
     insight_card,
-    sidebar_brand,
     style_chart,
     footer,
     PRIMARY,
@@ -39,7 +38,7 @@ st.set_page_config(
     page_title="GIKnowledge Analytics",
     page_icon=":material/analytics:",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 
@@ -211,9 +210,11 @@ def overview_filters(
 
         st.html(
             '<div class="filter-heading">'
-            'Filter Dasbor'
+            'Filter Dashboard'
             '</div>'
         )
+
+        st.info("**Cakupan filter** · Periode hanya untuk pendaftar. Institusi, jenis kelamin, dan angkatan untuk pendaftar serta peserta. Kepuasan hanya untuk evaluasi.")
 
         col1, col2, col3 = st.columns(
             [1.3, 1.5, 1]
@@ -295,11 +296,7 @@ def overview_filters(
                 key="reset_overview_button"
             )
 
-        st.caption(
-            "Periode berlaku untuk pendaftar. "
-            "Filter demografi berlaku untuk pendaftar dan peserta. "
-            "Tingkat kepuasan berlaku untuk data evaluasi."
-        )
+
 
 
     # ========================================================
@@ -501,7 +498,7 @@ def calculate_impact(evaluation):
         ),
 
         "dampak_program": (
-            "Dampak Program",
+            "Merasakan manfaat",
             [
                 "Berdampak",
                 "Sangat berdampak"
@@ -509,7 +506,7 @@ def calculate_impact(evaluation):
         ),
 
         "jadwal_durasi": (
-            "Jadwal dan Durasi",
+            "Durasi ideal",
             ["Cukup/ideal"]
         ),
 
@@ -605,10 +602,6 @@ def overview():
     # PAGE HEADER
     # ========================================================
 
-    page_header(
-        "Ringkasan Program",
-        "GIKnowledge Building 2025 · Partisipasi dan evaluasi program"
-    )
 
 
     # ========================================================
@@ -1090,11 +1083,10 @@ def overview():
 
         with st.container(border=True):
 
-            section_title("Dampak Program")
+            section_title("Penilaian responden terhadap program")
 
             st.caption(
-                "Persentase jawaban positif "
-                "pada setiap indikator."
+                "Persentase jawaban positif per pertanyaan. Warna gelap menandai responden yang menilai durasi ideal."
             )
 
             impact_chart = (
@@ -1131,7 +1123,7 @@ def overview():
 
                         textposition="outside",
 
-                        marker_color=SECONDARY,
+                        marker_color=[PRIMARY if label == "Durasi ideal" else "#81CDB6" for label in impact_chart["indikator"]],
 
                         width=0.55,
 
@@ -1201,9 +1193,11 @@ def overview():
 
     section_title("Temuan Utama")
     if not evaluation.empty:
-        m = evaluation.kepuasan_mentor_score.dropna().ge(4).mean()
-        r = evaluation.rekomendasi.dropna().isin(["Direkomendasikan","Sangat direkomendasikan"]).mean()
-        insight_card("Penilaian mentor dan rekomendasi", f"{m:.1%} puas dengan mentor dan {r:.1%} merekomendasikan program. Selisih {abs(m-r)*100:.1f} poin persentase. Tinjau alasan rekomendasi bersama saran perbaikan untuk memahami pengalaman peserta.")
+        durasi = evaluation["jadwal_durasi"].dropna()
+        if len(durasi):
+            singkat = durasi.eq("Terlalu singkat").sum()
+            panjang = durasi.eq("Terlalu panjang").sum()
+            st.success(f"**Waktu belajar** · Dari {len(durasi)} jawaban, {singkat} menilai durasi terlalu singkat dan {panjang} terlalu panjang. Sisanya menilai durasi cukup atau ideal.")
 
     col1, col2, col3 = st.columns(3)
 
@@ -1414,68 +1408,19 @@ def overview():
 
 
 # ============================================================
-# 16. SIDEBAR NAVIGATION
-# ============================================================
-
-sidebar_brand()
-
-navigation = st.navigation({
-
-    "DASBOR": [
-
-        st.Page(
-            overview,
-            title="Ringkasan",
-            icon=":material/dashboard:",
-            default=True
-        ),
-
-        st.Page(
-            "page/01_Applicants.py",
-            title="Pendaftar",
-            icon=":material/group_add:"
-        ),
-
-        st.Page(
-            "page/02_Participants.py",
-            title="Peserta",
-            icon=":material/groups:"
-        ),
-
-        st.Page(
-            "page/03_Evaluation.py",
-            title="Evaluasi",
-            icon=":material/analytics:"
-        )
-    ]
-})
-
-
-# ============================================================
-# 17. SIDEBAR INFORMATION
-# ============================================================
-
-st.sidebar.divider()
-
-st.sidebar.caption("INFORMASI PROGRAM")
-
-st.sidebar.markdown(
-    "**GIKnowledge Building 2025**"
-)
-
-st.sidebar.caption(
-    "Universitas Gadjah Mada"
-)
-
-st.sidebar.divider()
-
-st.sidebar.caption(
-    "Studi Kasus Analisis Data"
-)
-
-
-# ============================================================
-# 18. RUN APPLICATION
-# ============================================================
+# 16. Navigation and shared header
+pages = [
+    st.Page(overview, title="Ringkasan", icon=":material/dashboard:", default=True),
+    st.Page("page/01_Applicants.py", title="Pendaftar", icon=":material/group_add:"),
+    st.Page("page/02_Participants.py", title="Peserta", icon=":material/groups:"),
+    st.Page("page/03_Evaluation.py", title="Evaluasi", icon=":material/analytics:"),
+]
+navigation = st.navigation(pages, position="hidden")
+page_header("GIKnowledge Building 2025", "Universitas Gadjah Mada")
+st.html('<div class="nav-label">DASHBOARD</div>')
+with st.container(horizontal=True, gap="small", key="dashboard_nav"):
+    for page in pages:
+        with st.container(key="nav_active" if page.title == navigation.title else "nav_" + page.title):
+            st.page_link(page, label=page.title, icon=page.icon, width="stretch")
 
 navigation.run()

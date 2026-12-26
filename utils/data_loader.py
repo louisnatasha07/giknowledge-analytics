@@ -5,6 +5,7 @@
 
 import streamlit as st
 import pandas as pd
+from utils.institusi import normalisasi_institusi
 
 import base64
 import gzip
@@ -55,6 +56,8 @@ def read_deployment_data(key):
             .astype("Int64")
         )
 
+    if key in ("a", "p"):
+        df["universitas"] = normalisasi_institusi(df["universitas"])
     return df
 
 

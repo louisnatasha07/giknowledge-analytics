@@ -49,26 +49,21 @@ def load_css():
     max-width: 1600px;
 }
 
-[data-testid="stSidebar"] {
-    background-color: #FFFFFF;
-    border-right: 1px solid #E2E8F0;
-}
 
-[data-testid="stSidebarNav"] a {
-    border-radius: 10px;
-    margin-bottom: 4px;
-    padding: 10px;
-    font-weight: 500;
+.nav-label {font-size:13px;font-weight:700;letter-spacing:1.4px;color:#065F46;}
+.st-key-dashboard_nav [data-testid="stPageLink"] a {
+    background:white; border:1px solid #DCE7E5; color:#334155;
+    border-radius:12px; padding:12px 14px; justify-content:center;
 }
-
-[data-testid="stSidebarNav"] a:hover {
-    background-color: #ECFDF5;
+.st-key-dashboard_nav [data-testid="stPageLink"] a:hover {background:#ECFDF5;}
+.st-key-dashboard_nav .st-key-nav_active [data-testid="stPageLink"] a {
+    background:#D1FAE5; border-color:#6EE7B7; color:#065F46;
 }
-
-[data-testid="stSidebarNav"] a[aria-current="page"] {
-    background-color: #D1FAE5;
-    color: #065F46;
-    font-weight: 600;
+.st-key-nav_active p {font-weight:700;}
+.st-key-dashboard_nav [class*="st-key-nav_"] {min-width:145px;}
+@media(max-width:680px){
+    .st-key-dashboard_nav [class*="st-key-nav_"] {flex:1 1 43%;min-width:120px;}
+    .st-key-dashboard_nav [data-testid="stPageLink"] a {padding:10px 3px;}
 }
 
 h1, h2, h3, h4 {
@@ -88,7 +83,7 @@ h1, h2, h3, h4 {
 .page-subtitle {
     color: #64748B;
     font-size: 15px;
-    margin-bottom: 23px;
+    margin-bottom: 0;
 }
 
 .section-title {
@@ -432,7 +427,7 @@ def footer():
 
     st.html(
         '<div class="custom-footer">'
-        'GIKnowledge Building 2025 · Dasbor Analisis Data'
+        'GIKnowledge Building 2025 · Dashboard Analisis Data'
         '<br>'
         'Studi Kasus Independen'
         '</div>'

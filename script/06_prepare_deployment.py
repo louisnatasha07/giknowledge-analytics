@@ -22,6 +22,8 @@ sys.path.insert(0, str(BASE_DIR))
 
 from utils.revisi import channels
 
+from utils.institusi import normalisasi_institusi
+
 DATA_DIR = BASE_DIR / "data" / "processed"
 
 print("=" * 70)
@@ -49,6 +51,9 @@ evaluation = pd.read_csv(
 # ============================================================
 # 3. COMMON DEMOGRAPHIC COLUMNS
 # ============================================================
+
+for frame in (applicants, participants):
+    frame["universitas"] = normalisasi_institusi(frame["universitas"])
 
 common_columns = [
 
